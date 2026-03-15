@@ -1,0 +1,109 @@
+<div class="my-proposals-container">
+  <div class="header-section">
+    <h1>My Proposals</h1>
+  </div>
+
+  <!-- Messages -->
+  <div *ngIf="successMessage" class="alert alert-success">
+    {{ successMessage }}
+  </div>
+
+  <div *ngIf="errorMessage" class="alert alert-error">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading your proposals...</p>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!isLoading && proposals.length === 0" class="empty-state">
+    <div class="empty-icon">📄</div>
+    <h3>No Proposals Yet</h3>
+    <p>You haven't submitted any proposals. Browse jobs and start applying!</p>
+    <button class="btn btn-primary" routerLink="/jobs">Browse Jobs</button>
+  </div>
+
+  <!-- Proposals List -->
+  <div *ngIf="!isLoading && proposals.length > 0" class="proposals-list">
+    <div class="proposal-card" *ngFor="let proposal of proposals">
+      <div class="proposal-header">
+        <div class="job-info">
+          <h3>
+            <a routerLink="/jobs/{{ proposal.job_id }}">{{ proposal.job?.title || 'Job' }}</a>
+          </h3>
+          <span *ngIf="proposal.job?.category" class="job-category">{{ proposal.job?.category }}</span>
+          <span class="job-status" [class]="proposal.job?.status">{{ proposal.job?.status }}</span>
+        </div>
+        <span class="proposal-price">${{ proposal.price }}</span>
+      </div>
+
+      <div class="proposal-body">
+        <p class="cover-letter">{{ proposal.cover_letter }}</p>
+      </div>
+
+      <!-- Job Owner Info -->
+      <div class="job-owner-info" *ngIf="proposal.job?.owner">
+        <strong>Client:</strong>
+        <a routerLink="/profile/{{ proposal.job?.owner?.username }}" class="profile-link">
+          {{ proposal.job?.owner?.name }}
+        </a>
+        <span *ngIf="proposal.job?.owner?.rating_avg" class="rating-badge">
+          ⭐ {{ proposal.job?.owner?.rating_avg | number:'1.1-1' }}
+        </span>
+        <span *ngIf="proposal.job?.owner?.completed_jobs" class="completed-count">
+          ({{ proposal.job?.owner?.completed_jobs }} jobs)
+        </span>
+      </div>
+
+      <div class="proposal-footer">
+        <div class="status-section">
+          <span class="status-badge" [class]="getStatusClass(proposal.status)">
+            {{ proposal.status }}
+          </span>
+          <span class="proposal-date">Submitted: {{ proposal.created_at | date }}</span>
+        </div>
+
+        <div class="action-buttons">
+          <a [routerLink]="['/jobs', proposal.job_id]" class="btn btn-small btn-secondary">
+            View Job
+          </a>
+          <button 
+            *ngIf="proposal.status === 'pending'" 
+            class="btn btn-small btn-danger" 
+            (click)="withdrawProposal(proposal.id)"
+          >
+            Withdraw
+          </button>
+        </div>
+      </div>
+
+      <!-- Show review button if job is completed and proposal was accepted -->
+      <div *ngIf="proposal.status === 'accepted' && proposal.job?.status === 'completed'" class="review-prompt">
+        <p>Job is completed. Leave a review for the 
+          <strong>{{ proposal.freelancer_id === authService.getCurrentUser()?.id ? 'client' : 'freelancer' }}</strong>.
+        </p>
+        
+        <!-- If current user is the freelancer, review the owner -->
+        <button 
+          *ngIf="proposal.freelancer_id === authService.getCurrentUser()?.id && proposal.job?.owner_id"
+          class="btn btn-small btn-primary" 
+          [routerLink]="['/reviews/new', proposal.job_id, proposal.job?.owner_id]"
+        >
+          Review Client
+        </button>
+        
+        <!-- If current user is the owner, review the freelancer -->
+        <button 
+          *ngIf="proposal.freelancer_id !== authService.getCurrentUser()?.id"
+          class="btn btn-small btn-primary" 
+          [routerLink]="['/reviews/new', proposal.job_id, proposal.freelancer_id]"
+        >
+          Review Freelancer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

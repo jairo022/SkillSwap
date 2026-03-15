@@ -1,0 +1,90 @@
+<div class="job-create-container">
+  <div class="form-header">
+    <h1>Post a New Job</h1>
+    <p>Fill in the details below to find the perfect freelancer</p>
+  </div>
+
+  <div *ngIf="successMessage" class="alert alert-success">
+    {{ successMessage }}
+  </div>
+
+  <div *ngIf="errorMessage" class="alert alert-error">
+    {{ errorMessage }}
+  </div>
+
+  <form [formGroup]="jobForm" (ngSubmit)="onSubmit()" class="job-form">
+    <div class="form-group">
+      <label for="title">Job Title <span class="required">*</span></label>
+      <input 
+        type="text" 
+        id="title" 
+        formControlName="title" 
+        class="form-control"
+        [class.is-invalid]="jobForm.get('title')?.invalid && jobForm.get('title')?.touched"
+        placeholder="e.g., Need a React Developer for E-commerce Site"
+      >
+      <div *ngIf="jobForm.get('title')?.invalid && jobForm.get('title')?.touched" class="error-text">
+        <span *ngIf="jobForm.get('title')?.errors?.['required']">Title is required</span>
+        <span *ngIf="jobForm.get('title')?.errors?.['minlength']">Title must be at least 5 characters</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="category">Category <span class="required">*</span></label>
+      <select 
+        id="category" 
+        formControlName="category" 
+        class="form-control"
+        [class.is-invalid]="jobForm.get('category')?.invalid && jobForm.get('category')?.touched"
+      >
+        <option value="">Select a category</option>
+        <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+      </select>
+      <div *ngIf="jobForm.get('category')?.invalid && jobForm.get('category')?.touched" class="error-text">
+        Category is required
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="budget">Budget ($) <span class="required">*</span></label>
+      <input 
+        type="number" 
+        id="budget" 
+        formControlName="budget" 
+        class="form-control"
+        [class.is-invalid]="jobForm.get('budget')?.invalid && jobForm.get('budget')?.touched"
+        placeholder="e.g., 500"
+        min="1"
+      >
+      <div *ngIf="jobForm.get('budget')?.invalid && jobForm.get('budget')?.touched" class="error-text">
+        <span *ngIf="jobForm.get('budget')?.errors?.['required']">Budget is required</span>
+        <span *ngIf="jobForm.get('budget')?.errors?.['min']">Budget must be at least $1</span>
+        <span *ngIf="jobForm.get('budget')?.errors?.['pattern']">Budget must be a number</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="description">Job Description <span class="required">*</span></label>
+      <textarea 
+        id="description" 
+        formControlName="description" 
+        class="form-control"
+        [class.is-invalid]="jobForm.get('description')?.invalid && jobForm.get('description')?.touched"
+        rows="6"
+        placeholder="Describe the job requirements, skills needed, deliverables, etc."
+      ></textarea>
+      <div *ngIf="jobForm.get('description')?.invalid && jobForm.get('description')?.touched" class="error-text">
+        <span *ngIf="jobForm.get('description')?.errors?.['required']">Description is required</span>
+        <span *ngIf="jobForm.get('description')?.errors?.['minlength']">Description must be at least 20 characters</span>
+      </div>
+      <small class="form-text">{{ jobForm.get('description')?.value?.length || 0 }}/5000</small>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-secondary" (click)="cancel()">Cancel</button>
+      <button type="submit" class="btn btn-primary" [disabled]="jobForm.invalid || isLoading">
+        {{ isLoading ? 'Posting...' : 'Post Job' }}
+      </button>
+    </div>
+  </form>
+</div>

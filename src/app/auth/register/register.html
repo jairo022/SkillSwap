@@ -1,0 +1,62 @@
+<div class="auth-container">
+  <div class="auth-card">
+    <h2>Register for SkillSwap</h2>
+    
+    <div *ngIf="errorMessage" class="alert alert-error">
+      {{ errorMessage }}
+    </div>
+
+    <div *ngIf="suggestedUsername" class="suggested-username">
+      Username taken. Did you mean 
+      <button class="btn-link" (click)="useSuggestedUsername()">
+        {{ suggestedUsername }}
+      </button>?
+    </div>
+
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" formControlName="name" class="form-control">
+      </div>
+
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" formControlName="username" class="form-control">
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" formControlName="email" class="form-control">
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" formControlName="password" class="form-control">
+      </div>
+
+      <div class="form-group">
+        <label for="bio">Bio</label>
+        <textarea id="bio" formControlName="bio" class="form-control" rows="3"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Skills</label>
+        <div formArrayName="skills">
+          <div *ngFor="let skill of skills.controls; let i = index" class="skill-item">
+            <input [formControlName]="i" class="form-control" placeholder="Enter a skill">
+            <button type="button" (click)="removeSkill(i)" class="btn btn-danger btn-small">Remove</button>
+          </div>
+        </div>
+        <button type="button" (click)="addSkill()" class="btn btn-secondary btn-small">Add Skill</button>
+      </div>
+
+      <button type="submit" class="btn btn-primary" [disabled]="registerForm.invalid || isLoading">
+        {{ isLoading ? 'Registering...' : 'Register' }}
+      </button>
+    </form>
+
+    <p class="auth-link">
+      Already have an account? <a routerLink="/auth/login">Login</a>
+    </p>
+  </div>
+</div>

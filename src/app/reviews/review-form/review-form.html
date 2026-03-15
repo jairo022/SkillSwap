@@ -1,0 +1,74 @@
+<div class="review-form-container">
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="errorMessage" class="alert alert-error">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Success State -->
+  <div *ngIf="successMessage" class="alert alert-success">
+    {{ successMessage }}
+  </div>
+
+  <!-- Review Form -->
+  <div *ngIf="!isLoading && !successMessage" class="form-content">
+    <div class="form-header">
+      <h1>Leave a Review</h1>
+      <p>Share your experience working with {{ targetName }}</p>
+    </div>
+
+    <form (ngSubmit)="submitReview()" #reviewForm="ngForm">
+      <!-- Rating Stars -->
+      <div class="form-group">
+        <label>Rating *</label>
+        <div class="rating-stars">
+          <span 
+            *ngFor="let star of [1,2,3,4,5]" 
+            class="star" 
+            [class.active]="star <= rating"
+            (click)="setRating(star)"
+          >★</span>
+        </div>
+        <div class="rating-labels">
+          <span>Poor</span>
+          <span>Fair</span>
+          <span>Good</span>
+          <span>Very Good</span>
+          <span>Excellent</span>
+        </div>
+      </div>
+
+      <!-- Comment -->
+      <div class="form-group">
+        <label for="comment">Your Review</label>
+        <textarea
+          id="comment"
+          name="comment"
+          class="form-control"
+          [(ngModel)]="comment"
+          rows="5"
+          placeholder="Share details about your experience working with this person. What went well? What could be improved?"
+        ></textarea>
+        <small class="form-text">{{ comment.length }}/1000 characters (optional)</small>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" routerLink="/jobs/{{ jobId }}">
+          Cancel
+        </button>
+        <button 
+          type="submit" 
+          class="btn btn-primary" 
+          [disabled]="isSubmitting"
+        >
+          {{ isSubmitting ? 'Submitting...' : 'Submit Review' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

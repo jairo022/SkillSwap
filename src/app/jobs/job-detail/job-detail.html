@@ -1,0 +1,225 @@
+<div class="job-detail-container">
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading job details...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="errorMessage" class="alert alert-error">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Success Message -->
+  <div *ngIf="successMessage" class="alert alert-success">
+    {{ successMessage }}
+  </div>
+
+  <!-- Job Details -->
+  <div *ngIf="job && !isLoading" class="job-content">
+    <div class="job-header">
+      <div>
+        <h1>{{ job.title }}</h1>
+        <div class="job-meta">
+          <span class="budget">Budget: ${{ job.budget }}</span>
+          <span class="category">Category: {{ job.category }}</span>
+          <span class="posted-by">
+            Posted by: 
+            <a routerLink="/profile/{{ job.owner?.username }}" class="profile-link">
+              {{ job.owner?.name || 'Unknown' }}
+            </a>
+            <span *ngIf="job.owner?.rating_avg" class="rating-badge">
+              ⭐ {{ job.owner?.rating_avg | number:'1.1-1' }}
+            </span>
+            <span *ngIf="job.owner?.completed_jobs" class="completed-count">
+              ({{ job.owner?.completed_jobs }} completed jobs)
+            </span>
+          </span>
+        </div>
+      </div>
+      <span class="status-badge" [class]="job.status">{{ job.status }}</span>
+    </div>
+
+    <div class="job-section">
+      <h3>Description</h3>
+      <p class="job-description">{{ job.description }}</p>
+    </div>
+
+    <!-- Freelancer Info (if assigned) -->
+    <div class="job-section" *ngIf="job.freelancer">
+      <h3>Freelancer</h3>
+      <div class="freelancer-info">
+        <a routerLink="/profile/{{ job.freelancer?.username }}" class="profile-link">
+          {{ job.freelancer?.name }}
+        </a>
+        <span *ngIf="job.freelancer?.rating_avg" class="rating-badge">
+          ⭐ {{ job.freelancer?.rating_avg | number:'1.1-1' }}
+        </span>
+        <span *ngIf="job.freelancer?.completed_jobs" class="completed-count">
+          ({{ job.freelancer?.completed_jobs }} completed jobs)
+        </span>
+      </div>
+    </div>
+
+    <!-- Owner Actions -->
+    <div *ngIf="isOwner" class="actions-section">
+      <h3>Manage Job</h3>
+      
+      <!-- Proposals Section -->
+      <div *ngIf="job.status === 'open'" class="proposals-section">
+        <h4>Proposals ({{ proposals.length }})</h4>
+        
+        <div *ngIf="isLoadingProposals" class="loading-small">
+          Loading proposals...
+        </div>
+
+        <div *ngIf="!isLoadingProposals && proposals.length === 0" class="empty-state">
+          No proposals yet.
+        </div>
+
+        <div class="proposals-list" *ngIf="!isLoadingProposals && proposals.length > 0">
+          <div class="proposal-card" *ngFor="let proposal of proposals">
+            <div class="proposal-header">
+              <strong>
+                <a routerLink="/profile/{{ proposal.freelancer?.username }}" class="profile-link">
+                  {{ proposal.freelancer?.name || 'Freelancer' }}
+                </a>
+                <span *ngIf="proposal.freelancer?.rating_avg" class="rating-badge">
+                  ⭐ {{ proposal.freelancer?.rating_avg | number:'1.1-1' }}
+                </span>
+                <span *ngIf="proposal.freelancer?.completed_jobs" class="completed-count">
+                  ({{ proposal.freelancer?.completed_jobs }} jobs)
+                </span>
+              </strong>
+              <span class="proposal-price">${{ proposal.price }}</span>
+            </div>
+            <p class="proposal-cover">{{ proposal.cover_letter }}</p>
+            <div class="proposal-footer">
+              <span class="proposal-date">{{ proposal.created_at | date }}</span>
+              <button 
+                class="btn btn-success btn-small" 
+                (click)="acceptProposal(proposal.id)"
+                [disabled]="isLoading"
+              >
+                Accept Proposal
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Complete Job Button -->
+      <div *ngIf="job.status === 'in_progress'" class="complete-section">
+        <button class="btn btn-success" (click)="completeJob()" [disabled]="isLoading">
+          Mark Job as Completed
+        </button>
+      </div>
+
+      <!-- Review Button -->
+      <div *ngIf="job.status === 'completed'" class="review-section">
+        <button class="btn btn-primary" (click)="leaveReview()">
+          Leave Review for Freelancer
+        </button>
+      </div>
+    </div>
+
+    <!-- Freelancer Actions -->
+    <div *ngIf="!isOwner && !isFreelancer && job.status === 'open'" class="actions-section">
+      <h3>Submit a Proposal</h3>
+      
+      <div *ngIf="!showProposalForm" class="text-center">
+        <button class="btn btn-primary" (click)="showProposalForm = true">
+          Submit Proposal
+        </button>
+      </div>
+
+      <div *ngIf="showProposalForm" class="proposal-form">
+        <div class="form-group">
+          <label for="price">Your Price ($)</label>
+          <input 
+            type="number" 
+            id="price" 
+            class="form-control"
+            [(ngModel)]="proposalPrice"
+            placeholder="Enter your bid amount"
+            min="1"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="coverLetter">Cover Letter</label>
+          <textarea 
+            id="coverLetter" 
+            class="form-control"
+            [(ngModel)]="proposalCoverLetter"
+            rows="4"
+            placeholder="Explain why you're the best candidate for this job"
+          ></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-secondary" (click)="cancel()">Cancel</button>
+          <button 
+            class="btn btn-primary" 
+            (click)="submitProposal()" 
+            [disabled]="!proposalPrice || !proposalCoverLetter || isLoading"
+          >
+            {{ isLoading ? 'Submitting...' : 'Submit Proposal' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Assigned Freelancer Actions -->
+    <div *ngIf="isFreelancer && job.status === 'in_progress'" class="actions-section">
+      <h3>Job Status</h3>
+      <p>You are working on this job.</p>
+      <button class="btn btn-success" (click)="completeJob()" [disabled]="isLoading">
+        Mark as Completed
+      </button>
+    </div>
+
+    <div *ngIf="isFreelancer && job.status === 'completed'" class="actions-section">
+      <h3>Job Completed</h3>
+      <p>This job is completed. Leave a review for the client.</p>
+      <button class="btn btn-primary" (click)="leaveReview()">
+        Leave Review for Client
+      </button>
+    </div>
+
+    <!-- Reviews Section (for completed jobs) -->
+    <div *ngIf="job.status === 'completed'" class="reviews-section">
+      <h3>Reviews</h3>
+      
+      <div *ngIf="isLoadingReviews" class="loading-small">
+        Loading reviews...
+      </div>
+
+      <div *ngIf="!isLoadingReviews && reviews.length === 0" class="empty-state">
+        No reviews yet for this job.
+      </div>
+
+      <div class="reviews-list" *ngIf="!isLoadingReviews && reviews.length > 0">
+        <div class="review-card" *ngFor="let review of reviews">
+          <div class="review-header">
+            <strong>
+              <a routerLink="/profile/{{ review.reviewer?.username }}" class="profile-link">
+                {{ review.reviewer?.name || 'User' }}
+              </a>
+            </strong>
+            <span class="review-rating">⭐ {{ review.rating }}</span>
+          </div>
+          <p class="review-comment">{{ review.comment || 'No comment provided.' }}</p>
+          <span class="review-date">{{ review.created_at | date }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Back Button -->
+    <div class="back-section">
+      <button class="btn btn-secondary" routerLink="/jobs">
+        ← Back to Jobs
+      </button>
+    </div>
+  </div>
+</div>

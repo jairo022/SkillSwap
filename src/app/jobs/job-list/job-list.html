@@ -1,0 +1,116 @@
+<div class="job-list-container">
+  <div class="header-section">
+    <h1>Browse Jobs</h1>
+    <button class="btn btn-primary" routerLink="/jobs/create">Post a Job</button>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-section card">
+    <h3>Filter Jobs</h3>
+    <div class="filters-grid">
+      <div class="filter-group">
+        <label for="status">Job Status</label>
+        <select 
+          id="status" 
+          [(ngModel)]="selectedStatus" 
+          class="form-control"
+        >
+          <option value="open">Open Jobs</option>
+          <option value="in_progress">In Progress</option>
+          <option value="completed">Completed</option>
+          <option value="">All Jobs</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="category">Category</label>
+        <select 
+          id="category" 
+          [(ngModel)]="selectedCategory" 
+          class="form-control"
+        >
+          <option value="">All Categories</option>
+          <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="minBudget">Minimum Budget ($)</label>
+        <input 
+          type="number" 
+          id="minBudget" 
+          [(ngModel)]="minBudget" 
+          class="form-control"
+          placeholder="e.g., 100"
+          min="0"
+        >
+      </div>
+
+      <div class="filter-actions">
+        <button class="btn btn-primary" (click)="applyFilters()">Apply Filters</button>
+        <button class="btn btn-secondary" (click)="clearFilters()">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading jobs...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="errorMessage" class="error-state alert alert-error">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Jobs Grid -->
+  <div *ngIf="!isLoading && !errorMessage">
+    <div *ngIf="filteredJobs.length === 0" class="empty-state">
+      <p>No jobs found matching your criteria.</p>
+      <button class="btn btn-primary" (click)="clearFilters()">Clear Filters</button>
+    </div>
+
+    <div class="jobs-grid" *ngIf="filteredJobs.length > 0">
+      <div class="job-card" *ngFor="let job of filteredJobs">
+        <div class="job-header">
+          <h3>
+            <a routerLink="/jobs/{{ job.id }}">{{ job.title }}</a>
+          </h3>
+          <span class="status-badge" [class]="getStatusClass(job.status)">{{ job.status }}</span>
+        </div>
+
+        <div class="job-meta">
+          <span class="budget">
+            <strong>Budget:</strong> ${{ job.budget }}
+          </span>
+          <span class="category">
+            <strong>Category:</strong> {{ job.category }}
+          </span>
+          <span class="posted-by">
+            <strong>Posted by:</strong> 
+            <a routerLink="/profile/{{ job.owner?.username }}" class="profile-link">
+              {{ job.owner?.name || 'Unknown' }}
+            </a>
+            <span *ngIf="job.owner?.rating_avg" class="rating-badge">
+              ⭐ {{ job.owner?.rating_avg | number:'1.1-1' }}
+            </span>
+          </span>
+        </div>
+
+        <p class="job-description">
+          {{ job.description | slice:0:200 }}{{ job.description.length > 200 ? '...' : '' }}
+        </p>
+
+        <div class="job-footer">
+          <div class="rating" *ngIf="job.owner?.rating_avg">
+            <span class="stars">⭐ {{ job.owner?.rating_avg | number:'1.1-1' }}</span>
+          </div>
+          <a routerLink="/jobs/{{ job.id }}" class="btn btn-small btn-primary">
+            View Details
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

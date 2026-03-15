@@ -1,0 +1,24 @@
+<header class="header">
+  <div class="header-container">
+    <div class="logo">
+      <a routerLink="/">SkillSwap</a>
+    </div>
+    
+    <nav class="nav-menu" *ngIf="authService.isAuthenticated()">
+      <a routerLink="/jobs" routerLinkActive="active">Browse Jobs</a>
+      <a routerLink="/jobs/my-jobs" routerLinkActive="active">My Jobs</a>
+      <a routerLink="/jobs/create" routerLinkActive="active">Post a Job</a>
+      <a routerLink="/proposals" routerLinkActive="active">My Proposals</a>
+    </nav>
+
+    <div class="auth-buttons">
+      <ng-container *ngIf="authService.isAuthenticated(); else loginButtons">
+        <button class="btn-logout" (click)="logout()">Logout</button>
+      </ng-container>
+      <ng-template #loginButtons>
+        <a routerLink="/login" class="btn-login">Login</a>
+        <a routerLink="/register" class="btn-register">Register</a>
+      </ng-template>
+    </div>
+  </div>
+</header>

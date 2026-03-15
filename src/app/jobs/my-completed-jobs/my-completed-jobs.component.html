@@ -1,0 +1,39 @@
+<div class="completed-jobs-container">
+  <div class="header-section">
+    <h1>Completed Jobs</h1>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading completed jobs...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="errorMessage" class="alert alert-error">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!isLoading && !errorMessage && jobs.length === 0" class="empty-state">
+    <p>No completed jobs found.</p>
+  </div>
+
+  <!-- Jobs List -->
+  <div *ngIf="!isLoading && !errorMessage && jobs.length > 0" class="jobs-list">
+    <div class="job-card" *ngFor="let job of jobs">
+      <h3>
+        <a routerLink="/jobs/{{ job.id }}">{{ job.title }}</a>
+      </h3>
+      <div class="job-meta">
+        <span class="budget">Final Budget: ${{ job.budget }}</span>
+        <span class="category">Category: {{ job.category }}</span>
+      </div>
+      <div class="job-footer">
+        <a routerLink="/jobs/{{ job.id }}" class="btn btn-small btn-primary">
+          View Details
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
